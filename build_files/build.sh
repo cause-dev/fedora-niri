@@ -5,23 +5,53 @@ set -ouex pipefail
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
+# Install packages
+dnf5 install -y \
+    --exclude=gnome-keyring,waybar,swaylock,fuzzel,alacritty \
+    fish \
+    android-tools \
+    bat \
+    lsd \
+    btop \
+    just \
+    docker-compose \
+    podman-docker \
+    libatomic \
+    niri \
+    noctalia \
+    nautilus \
+    ptyxis \
+    greetd \
+    greetd-selinux \
+    oo7-portal \
+    pam_oo7 \
+    oo7-cli \
+    gcr \
+    brightnessctl \
+    playerctl
 
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
+# Add the Terra repo temporarily, install noctalia-greeter, and clean up
+curl -fsSL https://github.com/terrapkg/subatomic-repos/raw/main/terra.repo -o /etc/yum.repos.d/terra.repo
+dnf5 install -y noctalia-greeter
+rm -f /etc/yum.repos.d/terra.repo
 
-# this installs a package from fedora repos
-dnf5 install -y tmux
 
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
+# Install mise
+curl -fsSL https://mise.run | MISE_INSTALL_PATH=/usr/bin/mise sh
+rm -rf /root/.local/share/mise /root/.local/bin/mise
+
+# Install AdwaitaMono Nerd Font
+NERD_FONT_REPO="ryanoasis/nerd-fonts"
+FONT_NAME="AdwaitaMono"
+mkdir -p "/usr/share/fonts/nerd-fonts/${FONT_NAME}"
+curl -fsSL "https://github.com/${NERD_FONT_REPO}/releases/latest/download/${FONT_NAME}.tar.xz" \
+  | tar -xJ -C "/usr/share/fonts/nerd-fonts/${FONT_NAME}" --wildcards '*.ttf'
+fc-cache -f "/usr/share/fonts/nerd-fonts/${FONT_NAME}"
 
 #### Example for enabling a System Unit File
-
+systemctl disable gdm.service sddm.service 2>/dev/null || true
+systemctl enable greetd.service
+systemctl disable bootc-fetch-apply-updates.timer
 systemctl enable podman.socket
+systemctl enable --global oo7-daemon.service
+systemctl enable --global gcr-ssh-agent.socket
