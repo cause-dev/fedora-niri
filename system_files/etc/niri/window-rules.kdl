@@ -24,7 +24,7 @@ window-rule {
 
 // Float the Ptyxis htop monitor window launched via Ctrl+Shift+Escape.
 window-rule {
-    match app-id=r#"^org\.gnome\.Ptyxis$"# title="^htop$"
+    match app-id=r#"^org\.gnome\.Ptyxis$"# title="^btop$"
     open-floating true
     default-column-width { proportion 0.65; }
     default-window-height { proportion 0.7; }
